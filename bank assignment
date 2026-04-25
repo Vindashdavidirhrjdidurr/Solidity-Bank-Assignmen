@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract BankProject1 {
+    mapping(address => uint256) private balances;
+
+    // Event to log transactions
+    event Deposit(address indexed user, uint256 amount);
+    event Withdrawal(address indexed user, uint256 amount);
+
+    // Function to deposit ether into the contract
+    function deposit() public payable {
+        require(msg.value > 0, "Deposit amount must be greater than zero");
+        balances[msg.sender] += msg.value;
+        emit Deposit(msg.sender, msg.value);
+    }
+
+    // Function to withdraw ether
+    function withdraw(uint256 _amount) public {
+        require(balances[msg.sender] >= _amount, "Insufficient balance");
+        balances[msg.sender] -= _amount;
+        payable(msg.sender).transfer(_amount);
+        emit Withdrawal(msg.sender, _amount);
+    }
+
+    // Function to check the balance of the caller
+    function getBalance() public view returns (uint256) {
+        return balances[msg.sender];
+    }
+}
+
+
+TASK 2
+
+
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract ForLoop {
+    // Define the Account struct as required in the assignment
+    struct Account {
+        address userAddress;
+        uint256 initialBalance;
+        string accountName;
+    }
+
+    // Dynamic array to store Account structs
+    Account[] public accounts;
+
+    /**
+     * @dev Function to programmatically add multiple accounts using a for loop.
+     * @param _addresses List of user wallet addresses
+     * @param _balances List of corresponding initial balances
+     * @param _names List of account holder names
+     */
+    function addMultipleAccounts(
+        address[] memory _addresses, 
+        uint256[] memory _balances, 
+        string[] memory _names
+    ) public {
+        // Ensure all input arrays are of the same length
+        require(
+            _addresses.length == _balances.length && _balances.length == _names.length,
+            "Array lengths must match"
+        );
+
+        // For loop to iterate through the data and push to the accounts array
+        for (uint256 i = 0; i < _addresses.length; i++) {
+            Account memory newAccount = Account({
+                userAddress: _addresses[i],
+                initialBalance: _balances[i],
+                accountName: _names[i]
+            });
+
+            accounts.push(newAccount);
+        }
+    }
+
+    // Helper function to get the total number of accounts added
+    function getAccountCount() public view returns (uint256) {
+        return accounts.length;
+    }
+}
